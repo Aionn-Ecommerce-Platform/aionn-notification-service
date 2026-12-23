@@ -35,7 +35,7 @@ public class AccountDeletionListener {
         int tokens = jdbcTemplate.update("DELETE FROM device_tokens WHERE user_id = ?", userId);
         int subscriptions = jdbcTemplate.update(
                 "DELETE FROM notification_subscriptions WHERE user_id = ?", userId);
-        log.info("Account {} deleted: erased {} notifications, {} attempts, {} device tokens, {} subscriptions",
-                userId, notifications, attempts, tokens, subscriptions);
+        log.info("Account deleted: erased {} notifications, {} attempts, {} device tokens, {} subscriptions",
+                notifications, attempts, tokens, subscriptions);
     }
 }
