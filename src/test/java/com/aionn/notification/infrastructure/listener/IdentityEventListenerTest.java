@@ -6,6 +6,7 @@ import com.aionn.contracts.event.identity.PasswordResetRequestedIntegrationEvent
 import com.aionn.contracts.event.identity.PhoneChangedIntegrationEvent;
 import com.aionn.notification.application.dto.notification.command.NotificationCommands;
 import com.aionn.notification.application.service.NotificationDeliveryOrchestrator;
+import com.aionn.notification.domain.model.Notification;
 import com.aionn.notification.domain.valueobject.NotificationCategory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,6 +20,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -31,18 +33,20 @@ class IdentityEventListenerTest {
     private NotificationDeliveryOrchestrator orchestrator;
 
     private IdentityEventListener listener;
+    private List<Notification> queued;
 
     @BeforeEach
     void setUp() {
         listener = new IdentityEventListener(orchestrator);
-        when(orchestrator.enqueueByEvent(any())).thenReturn(List.of());
+        queued = List.of(mock(Notification.class));
+        when(orchestrator.enqueueByEvent(any())).thenReturn(queued);
     }
 
     private NotificationCommands.SendByEvent captured() {
         ArgumentCaptor<NotificationCommands.SendByEvent> captor =
                 ArgumentCaptor.forClass(NotificationCommands.SendByEvent.class);
         verify(orchestrator).enqueueByEvent(captor.capture());
-        verify(orchestrator).deliverQueuedAsync(List.of());
+        verify(orchestrator).deliverQueuedAsync(queued);
         return captor.getValue();
     }
 
