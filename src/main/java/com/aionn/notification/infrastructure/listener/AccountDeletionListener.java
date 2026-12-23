@@ -23,6 +23,11 @@ public class AccountDeletionListener {
     @Transactional
     public void onAccountDeleted(AccountDeletedIntegrationEvent event) {
         String userId = event.userId();
+        // Lock the user's notification rows first: a concurrent delivery-attempt insert takes a
+        // foreign-key lock on the parent notification and will wait for this transaction instead
+        // of racing the child delete / parent delete pair.
+        jdbcTemplate.queryForList(
+                "SELECT noti_id FROM notifications WHERE user_id = ? FOR UPDATE", String.class, userId);
         int attempts = jdbcTemplate.update(
                 "DELETE FROM notification_delivery_attempts WHERE notification_id IN "
                         + "(SELECT noti_id FROM notifications WHERE user_id = ?)", userId);
