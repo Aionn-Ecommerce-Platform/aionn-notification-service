@@ -19,6 +19,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import com.aionn.notification.infrastructure.persistence.entity.DeviceTokenEntity;
 import java.time.Instant;
+import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -57,11 +58,17 @@ class DeviceTokenRepositoryIntegrationTest {
 
     @Test
     void savesAndQueriesDeviceTokensOnMigratedPostgres() {
-        DeviceTokenEntity entity = DeviceTokenEntity.builder()
+        DeviceTokenEntity active = DeviceTokenEntity.builder()
                 .tokenId("tok-1").userId("user-1").deviceToken("fcm-token-1")
                 .os("ANDROID").active(true).version(0L).build();
+        DeviceTokenEntity inactive = DeviceTokenEntity.builder()
+                .tokenId("tok-2").userId("user-1").deviceToken("fcm-token-2")
+                .os("IOS").active(false).version(0L).build();
+        DeviceTokenEntity otherUser = DeviceTokenEntity.builder()
+                .tokenId("tok-3").userId("user-2").deviceToken("fcm-token-3")
+                .os("ANDROID").active(true).version(0L).build();
 
-        repository.saveAndFlush(entity);
+        repository.saveAllAndFlush(List.of(active, inactive, otherUser));
 
         assertThat(repository.findByUserIdAndDeviceToken("user-1", "fcm-token-1"))
                 .map(DeviceTokenEntity::getTokenId).contains("tok-1");
